@@ -1,0 +1,18 @@
+{
+  "valid": true,
+  "events": [
+    {
+      "seq": 1,
+      "actor": "ci",
+      "at": "2026-11-26T18:55:39.469796+00:00",
+      "data": {
+        "hash": "bed1c447aab97efd082a44bf063175695c7f799c28a28d0f6365ac8e4a66e4d4",
+        "id": "578dbbc8-c13d-45a5-aad1-8afd75249e87",
+        "status": "ALLOW"
+      },
+      "event": "ASSESS",
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "9db4d18e3779c8c34017d725c96fd1403df70ec109fdd2a18d37d287bd269628"
+    }
+  ]
+}

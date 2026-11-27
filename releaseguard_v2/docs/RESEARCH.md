@@ -1,0 +1,20 @@
+# Research design and evaluation
+
+**Aim:** Design and evaluate an explainable context-aware release gate.
+
+| Gap | Objective | Implemented component | Evaluation |
+|---|---|---|---|
+| G1 context ignored by severity-only gates | O1/O3 model contextual risk | server registry, weighted score | same CVE in development and production, sensitivity tests |
+| G2 fragmented evidence | O2 normalize scans | three JSON adapters, deduplication, evidence digest | malformed, missing and mismatched evidence tests |
+| G3 decision traceability | O4 enforce policy | versioned decisions, reviewer approval, alert outbox, hash-chain | hard blocks, role checks, approval and verification |
+| G4 comparative evaluation | O5 measure safety/friction/latency | repeatable scenario replay | compare severity-only and threat-aware baselines |
+
+Framework: evidence & context → normalization → risk features → policy → release decision → alert/audit/reassessment. H1: contextual gate reduces false blocks at comparable unsafe-allow rates. H2: identical normalized inputs and policy yield identical risk and decision. H3: hard-block tests pass and cached p95 end-to-end gate latency <2s. H1 is not established by the synthetic fixture; H2 is tested for stable risk/reasons, not UUID/time; H3 requires full HTTP benchmarking in target infrastructure.
+
+## Evaluation design
+
+Use time-stamped public FIRST EPSS and CISA KEV, historical CVE/CVSS metadata, and independent rubric labels from qualified reviewers. Separate data by time if tuning weights. Avoid using future exploitation data to label past decisions without defining a prospective endpoint. Distinguish blocked vs review-required; report unsafe auto-allows, false blocks, exact agreement, class confusion matrix, latency and uncertainty. Include false holds due to unavailable intelligence, and review effort. Perform sensitivity analysis varying weights/thresholds; evaluate non-CVE, unknown threat, secrets, exposure and high-impact edge cases. Avoid claiming CVSS or EPSS directly predicts organizational breach probability.
+
+The included dataset is a small synthetic smoke test with authored labels, not external validation. Real feeds are supported via snapshot updater but not included as a historical research dataset. ML is a future extension: use calibrated logistic regression or gradient boosting only with sufficient time-stamped labeled outcomes, then compare against this transparent baseline. No ML output may bypass a hard policy.
+
+Sources: NIST SSDF SP 800-218 (https://csrc.nist.gov/pubs/sp/800/218/final), FIRST CVSS (https://www.first.org/cvss/v4.0/user-guide), FIRST EPSS (https://www.first.org/epss/), CISA KEV (https://www.cisa.gov/known-exploited-vulnerabilities-catalog), SLSA (https://slsa.dev/). Research gaps are proposed investigation opportunities, not a claim of absolute novelty.

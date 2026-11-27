@@ -1,0 +1,80 @@
+name: CD - reproducible gate and deployment evaluation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Build actual checkout workload once
+        run: |
+          python -m scripts.pipeline build
+          cd build
+          sha256sum checkout.pyz > checkout.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checkout-artifact
+          path: build/
+          if-no-files-found: error
+  gate-and-deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [allow, review, approved, block, missing, secret, tampered, unavailable]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: checkout-artifact
+          path: build
+      - name: Verify downloaded artifact checksum
+        run: cd build && sha256sum -c checkout.sha256
+      - name: Assess, verify, conditionally deploy and health-check
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: python -m scripts.pipeline run --case "$SCENARIO"
+      - name: Write scenario outcome to Actions summary
+        if: always()
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          echo "## Scenario: $SCENARIO" >> "$GITHUB_STEP_SUMMARY"
+          if test -f .pipeline/summary.json; then
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat .pipeline/summary.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-${{ matrix.scenario }}
+          path: |
+            .pipeline/${{ matrix.scenario }}/result.json
+            .pipeline/${{ matrix.scenario }}/decision.json
+            .pipeline/${{ matrix.scenario }}/audit.json
+            .pipeline/${{ matrix.scenario }}/alerts.json
+            .pipeline/${{ matrix.scenario }}/workload.log
+            .pipeline/${{ matrix.scenario }}/gate.log
+          include-hidden-files: true
+          if-no-files-found: warn

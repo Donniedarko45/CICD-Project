@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "delivered": false,
+    "decision_id": "0c177cd6-149f-46a4-8759-551454515e2c",
+    "environment": "development",
+    "owner": "Payments",
+    "reasons": [
+      "EVIDENCE_INCOMPLETE"
+    ],
+    "risk": 38.5,
+    "service": "checkout",
+    "status": "REVIEW"
+  }
+]

@@ -1,0 +1,13 @@
+scenario,environment,severity,expected,severity_only,threat_aware,context_aware,risk
+isolated high severity,development,8,ALLOW,BLOCK,REVIEW,ALLOW,38.5
+public high severity,production,8,REVIEW,BLOCK,REVIEW,REVIEW,74.0
+known exploited public,production,9.8,BLOCK,BLOCK,BLOCK,BLOCK,96.9
+secret in dev,development,2,BLOCK,BLOCK,BLOCK,BLOCK,64.5
+low threat isolated,development,3,ALLOW,ALLOW,ALLOW,ALLOW,18.75
+low threat public,production,3,REVIEW,ALLOW,ALLOW,REVIEW,54.25
+severe isolated low threat,development,9.5,ALLOW,BLOCK,REVIEW,ALLOW,38.25
+severe public low threat,production,9.5,REVIEW,BLOCK,REVIEW,REVIEW,73.75
+exploited in isolated dev,development,8,REVIEW,BLOCK,BLOCK,REVIEW,56.0
+exploited in staging,staging,9.5,REVIEW,BLOCK,BLOCK,REVIEW,68.5
+high public high threat,production,9.5,BLOCK,BLOCK,BLOCK,BLOCK,96.0
+low staging low threat,staging,2,ALLOW,ALLOW,ALLOW,ALLOW,23.75

@@ -1,0 +1,16 @@
+rules:
+  - id: python-eval-untrusted
+    pattern: eval(...)
+    message: Avoid dynamic evaluation of expressions.
+    languages: [python]
+    severity: ERROR
+  - id: python-shell-true
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+    message: Avoid shell injection by using argument lists.
+    languages: [python]
+    severity: ERROR
+  - id: python-exec-untrusted
+    pattern: exec(...)
+    message: Avoid executing dynamically supplied code.
+    languages: [python]
+    severity: ERROR

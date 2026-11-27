@@ -1,0 +1,30 @@
+{
+  "valid": true,
+  "events": [
+    {
+      "seq": 2,
+      "actor": "ci",
+      "at": "2026-11-26T18:55:22.446867+00:00",
+      "data": {
+        "allowed": false,
+        "id": "c8afefa3-1fec-49ce-986b-1f11425cddf8"
+      },
+      "event": "VERIFY",
+      "previous": "a23df3059ec47afa8652b90b6fdbaa18196fa422bc08e9cd4c3e9b1a2c4d0b4c",
+      "hash": "7af78c4fdea0d9c69e0607c949939d9bc1692487dd1f8cc1a3a370e48454a509"
+    },
+    {
+      "seq": 1,
+      "actor": "ci",
+      "at": "2026-11-26T18:55:21.600871+00:00",
+      "data": {
+        "hash": "6455986bf9acf48102f78887fe3199fbe05787abf0daa0c2021b912def64be24",
+        "id": "c8afefa3-1fec-49ce-986b-1f11425cddf8",
+        "status": "REVIEW"
+      },
+      "event": "ASSESS",
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "a23df3059ec47afa8652b90b6fdbaa18196fa422bc08e9cd4c3e9b1a2c4d0b4c"
+    }
+  ]
+}

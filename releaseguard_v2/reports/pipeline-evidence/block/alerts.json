@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "delivered": false,
+    "decision_id": "60bfcf33-00df-4929-bbaf-c47cec2ff1bd",
+    "environment": "production",
+    "owner": "Payments",
+    "reasons": [
+      "KEV_EXPOSED_PRODUCTION"
+    ],
+    "risk": 96.9,
+    "service": "checkout",
+    "status": "BLOCK"
+  }
+]

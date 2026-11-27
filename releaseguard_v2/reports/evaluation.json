@@ -1,0 +1,27 @@
+{
+  "dataset": "12 authored synthetic scenarios; not independent expert labels",
+  "n": 12,
+  "metrics": {
+    "severity_only": {
+      "correct": 5,
+      "unsafe_auto_allows": 1,
+      "false_blocks": 6
+    },
+    "threat_aware": {
+      "correct": 7,
+      "unsafe_auto_allows": 1,
+      "false_blocks": 2
+    },
+    "context_aware": {
+      "correct": 12,
+      "unsafe_auto_allows": 0,
+      "false_blocks": 0
+    }
+  },
+  "in_process_latency_ms": {
+    "samples": 360,
+    "median": 0.221,
+    "p95": 0.446
+  },
+  "limitation": "Excludes HTTP, database, scanning, live feeds; no generalization claim."
+}

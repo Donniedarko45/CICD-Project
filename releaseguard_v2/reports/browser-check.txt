@@ -1,0 +1,1 @@
+Static dashboard routes tested by pytest; JavaScript syntax passed node --check. Browser automation attempted: Playwright's bundled browser was missing, and installed system Chromium blocked localhost navigation by administrator policy. No visual browser test or screenshot is claimed.

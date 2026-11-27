@@ -1,0 +1,91 @@
+name: Live DevSecOps - build scan gate deploy
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Context for the isolated lab deployment
+        type: choice
+        options: [development, staging, production]
+        default: development
+permissions:
+  contents: read
+concurrency:
+  group: live-security-cd-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  live-gate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      RG_DEMO: '0'
+      TARGET: ${{ inputs.target }}
+      # Versioned lab defaults; replace with organization-reviewed digest references for trusted use.
+      TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.2
+      SEMGREP_IMAGE: semgrep/semgrep:1.177.0
+      GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.24.3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: CI tests
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -q
+      - name: Snapshot exact workload source and build immutable image archive
+        run: |
+          mkdir -p build/source build/reports
+          git archive "$GITHUB_SHA" demo_service security | tar -x -C build/source
+          docker build --pull -t releaseguard-checkout:ci build/source/demo_service
+          docker image inspect --format '{{.Id}}' releaseguard-checkout:ci > build/image-id.txt
+          docker save releaseguard-checkout:ci -o build/checkout.tar
+          sha256sum build/checkout.tar > build/checkout.sha256
+      - name: Trivy - scan the exact image archive
+        run: |
+          docker run --rm -v "$PWD/build:/scan" "$TRIVY_IMAGE" image --input /scan/checkout.tar --scanners vuln --exit-code 0 --format json --output /scan/reports/trivy.json
+      - name: Semgrep - scan workload source with checked-in rules
+        run: |
+          docker run --rm -v "$PWD/build/source:/src:ro" -v "$PWD/build/reports:/reports" "$SEMGREP_IMAGE" semgrep scan --strict --metrics off --config /src/security/semgrep.yml --json --output /reports/semgrep.json /src/demo_service
+      - name: Gitleaks - scan workload source with redaction
+        run: |
+          docker run --rm -v "$PWD/build/source/demo_service:/src:ro" -v "$PWD/build/reports:/reports" "$GITLEAKS_IMAGE" dir /src --redact=100 --exit-code 7 --report-format json --report-path /reports/gitleaks.json || { code=$?; test "$code" = 7; }
+          test -s build/reports/gitleaks.json
+      - name: Bind reports and refresh live threat intelligence
+        run: |
+          sha256sum -c build/checkout.sha256
+          python -m scripts.build_manifest --artifact build/checkout.tar --service checkout --environment "$TARGET" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --commit "$GITHUB_SHA" --integrity verified --trivy build/reports/trivy.json --semgrep build/reports/semgrep.json --gitleaks build/reports/gitleaks.json --output build/manifest.json
+          python -m releaseguard.cli refresh build/manifest.json
+      - name: Start gate, enforce assessment and deploy verified image
+        run: |
+          # All deployment operations are in the same protected shell, fail closed on any error.
+          bash scripts/live_deploy.sh
+      - name: Publish sanitized decision and deployment evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-gate-evidence
+          if-no-files-found: warn
+          path: |
+            build/decision.json
+            build/image-id.txt
+            build/checkout.sha256
+            build/deployment-health.json
+            build/verification.txt
+            build/gate.log
+      - name: Summarize live gate
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json,pathlib
+          p=pathlib.Path('build/decision.json')
+          print('## Live DevSecOps result')
+          if p.exists():
+              d=json.loads(p.read_text())
+              print(f"Decision: **{d['status']}** | Risk: {d['risk']}/100")
+              print('Reasons: '+', '.join(d['reasons']+d['issues']))
+          else: print('No decision: earlier stage failed; deployment not authorized.')
+          print('Health-check evidence present: '+str(pathlib.Path('build/deployment-health.json').exists()))
+          PY

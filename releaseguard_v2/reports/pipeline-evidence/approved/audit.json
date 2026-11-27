@@ -1,0 +1,44 @@
+{
+  "valid": true,
+  "events": [
+    {
+      "seq": 3,
+      "actor": "ci",
+      "at": "2026-11-26T18:55:25.806680+00:00",
+      "data": {
+        "allowed": true,
+        "id": "c3653272-d798-4bdd-9dca-fd46e1d7cff9"
+      },
+      "event": "VERIFY",
+      "previous": "0c75d24279d10e4e8ad9f66fee52b1cc09dfada252481e5b25e035f8805f4f9a",
+      "hash": "316c3adf06c4aab9ad9fcc448132476782d3df04b86c8be9095f6de286604e6d"
+    },
+    {
+      "seq": 2,
+      "actor": "reviewer",
+      "at": "2026-11-26T18:55:24.845847+00:00",
+      "data": {
+        "actor": "reviewer",
+        "decision_id": "c3653272-d798-4bdd-9dca-fd46e1d7cff9",
+        "expires_at": "2026-11-26T19:10:24.845556+00:00",
+        "justification": "Synthetic evaluation reviewer authorized this risk."
+      },
+      "event": "APPROVE",
+      "previous": "c0f2501194ecbbe09907bcf269e8ea3f67cefccd7f54ec60217601f3408dfb27",
+      "hash": "0c75d24279d10e4e8ad9f66fee52b1cc09dfada252481e5b25e035f8805f4f9a"
+    },
+    {
+      "seq": 1,
+      "actor": "ci",
+      "at": "2026-11-26T18:55:24.689652+00:00",
+      "data": {
+        "hash": "d10129ec1d26bb5ecb326131a79a6684a6a81602eb70249a493dfcc2bea9c503",
+        "id": "c3653272-d798-4bdd-9dca-fd46e1d7cff9",
+        "status": "REVIEW"
+      },
+      "event": "ASSESS",
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "c0f2501194ecbbe09907bcf269e8ea3f67cefccd7f54ec60217601f3408dfb27"
+    }
+  ]
+}

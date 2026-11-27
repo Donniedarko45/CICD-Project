@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "delivered": false,
+    "decision_id": "c8afefa3-1fec-49ce-986b-1f11425cddf8",
+    "environment": "production",
+    "owner": "Payments",
+    "reasons": [
+      "RISK_REVIEW"
+    ],
+    "risk": 74.0,
+    "service": "checkout",
+    "status": "REVIEW"
+  }
+]
